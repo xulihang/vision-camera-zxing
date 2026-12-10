@@ -35,6 +35,22 @@ module.exports = {
    }, []);
    ```
    
+   On Android the frame processor also takes:
+
+   - `cropX`, `cropY`, `cropWidth`, `cropHeight`: decode only this rectangle, in the frame's own pixels (the camera buffer, usually landscape). Only that rectangle is copied, so a small one is much cheaper per frame. Result points stay in frame coordinates.
+   - `formats`: ZXing `BarcodeFormat` names to look for, e.g. `['QR_CODE', 'CODE_128']`. Without it ZXing tries every reader it has on every frame.
+   - `tryHarder`: ZXing's slower, more thorough pass.
+
+   ```js
+   const barcodes = zxing(frame, {
+     cropX: 0,
+     cropY: frame.height / 2 - 50,
+     cropWidth: frame.width,
+     cropHeight: 100,
+     formats: ['CODE_128', 'EAN_13'],
+   });
+   ```
+
 2. Scan barcodes from a base64-encoded static image.
 
    ```ts
