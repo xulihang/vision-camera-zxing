@@ -28,8 +28,10 @@ export function zxing(frame: Frame,config?:ScanConfig):Record<string, Result> {
   if (plugin == null) throw new Error('Failed to load Frame Processor Plugin "zxing"!')
   if (config) {
     let record:Record<string,any> = {};
-    if (config.multiple != undefined && config.multiple != null) {
-      record["multiple"] = config.multiple;
+    for (const key of ["multiple","cropX","cropY","cropWidth","cropHeight","formats","tryHarder"] as const) {
+      if (config[key] != undefined && config[key] != null) {
+        record[key] = config[key];
+      }
     }
     return plugin.call(frame,record) as any;
   }else{
@@ -46,6 +48,15 @@ export function decodeBase64(base64:string,config?:ScanConfig): Promise<Result[]
 
 export interface ScanConfig {
   multiple?:boolean
+  /** Android frame processor only: decode just this rectangle, in the frame's own pixels. */
+  cropX?:number
+  cropY?:number
+  cropWidth?:number
+  cropHeight?:number
+  /** Android frame processor only: ZXing BarcodeFormat names to look for, e.g. ["QR_CODE","CODE_128"]. */
+  formats?:string[]
+  /** Android frame processor only: ZXing's slower, more thorough pass. */
+  tryHarder?:boolean
 }
 
 export interface Result {
